@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pawtrack</title>
+    <link rel="stylesheet" href="/CSS/estilos.css">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- PANTALLA DE LOGIN / REGISTRO -->
+    <div id="auth-container" class="auth-wrapper">
+        <div class="auth-card">
+            <h1 class="logo-text">🐾 Paw<span>track</span></h1>
+            <div class="tabs">
+                <button id="tab-login" class="active" onclick="switchTab('login')">Iniciar Sesión</button>
+                <button id="tab-register" onclick="switchTab('register')">Registrarse</button>
+            </div>
+
+            <form id="form-login" onsubmit="handleLogin(event)">
+                <input type="email" id="login-correo" placeholder="Correo Electrónico" required>
+                <input type="password" id="login-password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-neon">Entrar al Sistema</button>
+            </form>
+
+            <form id="form-register" class="hidden" onsubmit="handleRegister(event)">
+                <input type="text" id="reg-nombre" placeholder="Nombre Completo" required>
+                <input type="email" id="reg-correo" placeholder="Correo Electrónico" required>
+                <input type="password" id="reg-password" placeholder="Contraseña" required>
+                <button type="submit" class="btn-neon">Crear Cuenta</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- PANEL DE CONTROL PRINCIPAL -->
+    <div id="dashboard-container" class="dashboard hidden">
+        <header class="top-bar">
+            <h2>🐾 Panel de Control</h2>
+            <div class="user-info">
+                <span id="user-display-name"></span>
+                <button onclick="logout()" class="btn-logout">Cerrar Sesión</button>
+            </div>
+        </header>
+
+        <main class="main-grid">
+            <!-- COLUMNA 1: REGISTRO DE MASCOTAS (TABLA) -->
+            <section class="card glass">
+                <div class="card-header-flex">
+                    <h3>🐶 Registro de Mascotas</h3>
+                    <button onclick="openAddDogModal()" class="btn-green-pill">+ Registrar Perro</button>
+                </div>
+                <div class="table-wrapper">
+                    <table class="pets-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Raza</th>
+                                <th>Edad</th>
+                                <th>Peso</th>
+                                <th>Batería</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dogs-table-body">
+                            <tr><td colspan="7" class="text-center">Cargando mascotas...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- COLUMNA 2: TELEMETRÍA Y MAPA EN VIVO -->
+            <section class="card glass">
+                <div class="card-header-flex">
+                    <h3 id="telemetry-title">📡 Telemetría y Ubicación en Vivo</h3>
+                    <span id="conn-badge" class="conn-badge off">Sin dispositivo</span>
+                </div>
+
+                <div class="sensor-grid" id="sensor-grid">
+                    <div class="metric-box">
+                        <span class="metric-title">Temperatura</span>
+                        <h4 id="val-temp">--</h4>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-title">Pulso Cardíaco</span>
+                        <h4 id="val-pulso">--</h4>
+                    </div>
+                    <div class="metric-box">
+                        <span class="metric-title">Actividad</span>
+                        <h4 id="val-actividad">--</h4>
+                    </div>
+                    <div class="metric-box battery-box">
+                        <span class="metric-title" id="battery-title">Batería del collar</span>
+                        <div class="battery-icon" id="battery-icon" title="Nivel de batería">
+                            <div class="battery-level" id="battery-level"></div>
+                        </div>
+                        <h4 id="val-bateria">--</h4>
+                        <small class="device-code" id="device-code">Sin dispositivo</small>
+                    </div>
+                </div>
+
+                <div class="map-container-box">
+                    <div class="map-header">
+                        <span>📍 Mapa en Tiempo Real</span>
+                        <span class="coords-badge" id="coords-display">Lat: 0.0000 | Lon: 0.0000</span>
+                    </div>
+                    <div id="map" style="width: 100%; height: 320px; border-radius: 10px;"></div>
+                </div>
+            </section>
+
+            <!-- COLUMNA 3: ALERTAS Y TABLA DE REGISTROS DEL PERRO -->
+            <div class="right-stack">
+                <section class="card glass">
+                    <h3>🚨 Alertas del Sistema</h3>
+                    <div id="alerts-list">
+                        <p class="muted-text">Selecciona un perro para ver sus alertas.</p>
+                    </div>
+                </section>
+
+                <section class="card glass flex-grow">
+                    <h3>📋 Tabla de Registros del Perro</h3>
+                    <div class="table-wrapper">
+                        <table class="records-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha/Hora</th>
+                                    <th>Temp</th>
+                                    <th>Pulso</th>
+                                    <th>Actividad</th>
+                                </tr>
+                            </thead>
+                            <tbody id="records-table-body">
+                                <tr><td colspan="4" class="text-center">Selecciona "Rastrear" en un perro</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- GRÁFICAS DE SALUD (TEMPERATURA Y PULSO) -->
+        <section class="card glass charts-section" id="charts-section">
+            <div class="charts-header">
+                <h3 id="charts-title">📈 Gráficas de Salud</h3>
+
+                <div class="day-picker">
+                    <button type="button" class="btn-day" id="btn-day-prev" onclick="changeChartDay(-1)" title="Día anterior">◀</button>
+                    <input type="date" id="chart-date" onchange="onChartDateChange()">
+                    <button type="button" class="btn-day" id="btn-day-next" onclick="changeChartDay(1)" title="Día siguiente">▶</button>
+                    <button type="button" class="btn-day btn-today" onclick="goToToday()">Hoy</button>
+                    <span class="live-badge hidden" id="live-badge">● En vivo</span>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-card-head">
+                        <span class="chart-name">🌡️ Temperatura (°C)</span>
+                        <span class="chart-stats" id="stats-temp">Mín -- | Prom -- | Máx --</span>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="chart-temp"></canvas>
+                        <p class="chart-empty" id="empty-temp">Sin datos para este día</p>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-head">
+                        <span class="chart-name">❤️ Pulso Cardíaco (BPM)</span>
+                        <span class="chart-stats" id="stats-pulso">Mín -- | Prom -- | Máx --</span>
+                    </div>
+                    <div class="chart-box">
+                        <canvas id="chart-pulso"></canvas>
+                        <p class="chart-empty" id="empty-pulso">Sin datos para este día</p>
+                    </div>
+                </div>
+            </div>
+
+            <h4 class="charts-subtitle">Historial diario (últimos 7 días) <small class="muted-text">— toca un día para verlo arriba</small></h4>
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-card-head">
+                        <span class="chart-name">Temperatura por día (mín / prom / máx)</span>
+                    </div>
+                    <div class="chart-box chart-box-sm">
+                        <canvas id="chart-temp-daily"></canvas>
+                        <p class="chart-empty" id="empty-temp-daily">Aún no hay historial</p>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-head">
+                        <span class="chart-name">Pulso por día (mín / prom / máx)</span>
+                    </div>
+                    <div class="chart-box chart-box-sm">
+                        <canvas id="chart-pulso-daily"></canvas>
+                        <p class="chart-empty" id="empty-pulso-daily">Aún no hay historial</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyClin4psaNVlZ--Set35wAAKq7cnykDQcA&callback=initMap" async defer></script>
+    <script src="../JAVASCRIPT/app.js"></script>
+</body>
+</html>

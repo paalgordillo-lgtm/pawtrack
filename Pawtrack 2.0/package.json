@@ -1,0 +1,20 @@
+{
+  "name": "pawtrack",
+  "version": "1.0.0",
+  "description": "Sistema web PawTrack para localizar y monitorear perros",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

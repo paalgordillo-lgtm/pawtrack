@@ -16,5 +16,9 @@
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "@prisma/prisma7": "^7.10.1",
+    "prisma": "^7.10.1"
   }
 }

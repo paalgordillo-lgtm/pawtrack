@@ -15,10 +15,14 @@
     "pg": "^8.13.1"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=>=20.19.0"
   },
   "devDependencies": {
-    "@prisma/prisma7": "^7.10.1",
-    "prisma": "^7.10.1"
+    "@prisma/prisma7": "^7.10.1"
+  },
+  "allowScripts": {
+    "@prisma/engines@7.10.1": true,
+    "bcrypt@6.0.0": true,
+    "prisma@7.10.1": true
   }
 }

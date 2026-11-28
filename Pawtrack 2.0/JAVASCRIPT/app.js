@@ -29,6 +29,8 @@ let trackingInterval = null;
 
 // --- Estado de dispositivo y gráficas ---
 let currentDevice = null;          // Último dispositivo consultado del perro seleccionado
+let lastTemp = null;
+let lastPulso = null;
 let chartDate = hoyLocal();        // Día que se muestra en las gráficas (YYYY-MM-DD, hora local)
 let chartsInterval = null;
 let chartsReady = false;
@@ -435,6 +437,8 @@ async function fetchDogLiveData(dogId, dogName) {
             const ultima = mediciones[0];
 const temp = num(ultima.temperatura);
 const pulso = num(ultima.pulso);
+          lastTemp = temp;
+lastPulso = pulso;
 
 const c = clima(temp);
 const f = alertaFrec(pulso);
@@ -496,6 +500,17 @@ async function loadAlerts(dogId) {
 
         // Avisos generados en el navegador a partir del estado del dispositivo
         const avisos = [];
+      // --- ALERTAS DE CLIMA / PULSO ---
+const c = clima(lastTemp);
+if (c.alerta) {
+    avisos.push({ tipo: 'Temperatura del Ambiente', descripcion: `${c.t} - Actualmente ${lastTemp} °C` });
+}
+if (lastPulso && lastPulso > 140) {
+    avisos.push({ tipo: 'Pulso Alto', descripcion: `¡Max agitado! ${lastPulso} lpm` });
+}
+if (lastPulso && lastPulso > 0 && lastPulso < 60) {
+    avisos.push({ tipo: 'Pulso Bajo', descripcion: `Frecuencia Baja: ${lastPulso} lpm` });
+}
         if (currentDevice && currentDevice.id) {
             const pct = num(currentDevice.bateria);
             if (pct !== null && pct <= BATERIA_BAJA) {

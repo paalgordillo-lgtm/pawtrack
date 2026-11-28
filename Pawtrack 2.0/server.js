@@ -180,6 +180,45 @@ app.post('/api/perros', async (req, res) => {
     }
 });
 
+// --- EDITAR PERRO ---
+app.put('/api/perros/:id', async (req, res) => {
+    const { nombre, raza, edad, peso } = req.body;
+    try {
+        const result = await pool.query(
+            'UPDATE perros SET nombre=$1, raza=$2, edad=$3, peso=$4 WHERE id=$5 RETURNING *',
+            [nombre, raza, edad, peso, req.params.id]
+        );
+        if (result.rows.length === 0) return res.status(404).json({ success: false });
+        res.json({ success: true, perro: result.rows[0] });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ success: false, error: error.message });
+    }
+});
+
+// --- ELIMINAR PERRO + TODO LO SUYO ---
+app.delete('/api/perros/:id', async (req, res) => {
+    const perroId = req.params.id;
+    let cliente;
+    try {
+        cliente = await pool.connect();
+        await cliente.query('BEGIN');
+        // Borra primero alertas, mediciones y ubicaciones de sus collares
+        await cliente.query(`DELETE FROM alertas WHERE perro_id = $1`, [perroId]);
+        await cliente.query(`DELETE FROM ubicaciones WHERE dispositivo_id IN (SELECT id FROM dispositivos WHERE perro_id = $1)`, [perroId]);
+        await cliente.query(`DELETE FROM mediciones WHERE dispositivo_id IN (SELECT id FROM dispositivos WHERE perro_id = $1)`, [perroId]);
+        await cliente.query(`DELETE FROM dispositivos WHERE perro_id = $1`, [perroId]);
+        await cliente.query(`DELETE FROM perros WHERE id = $1`, [perroId]);
+        await cliente.query('COMMIT');
+        res.json({ success: true });
+    } catch (error) {
+        if (cliente) { try { await cliente.query('ROLLBACK'); } catch(e){} }
+        console.error(error);
+        res.status(500).json({ success: false, error: error.message });
+    } finally {
+        if (cliente) cliente.release();
+    }
+});
 // --- DISPOSITIVOS, HISTORIAL Y UBICACIONES ---
 
 // Dispositivo del perro + estado de conexión calculado por el servidor

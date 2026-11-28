@@ -890,7 +890,14 @@ function onChartDateChange() {
 // =====================================================
 // REGISTRAR PERRO
 // =====================================================
+let editingDogId = null;
+
 async function openAddDogModal() {
+    editingDogId = null;
+    document.getElementById('dogNombre').value = '';
+    document.getElementById('dogRaza').value = '';
+    document.getElementById('dogEdad').value = '';
+    document.getElementById('dogPeso').value = '';
     document.getElementById('dogModal').style.display = 'flex';
 }
 function closeDogModal() {
@@ -903,37 +910,34 @@ async function saveDogFromModal() {
     const edad = parseInt(document.getElementById('dogEdad').value) || 1;
     const peso = parseFloat(document.getElementById('dogPeso').value) || 10.0;
     try {
-        await fetch(`${API_URL}/perros`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ usuario_id: currentUser.id, nombre, raza, edad, peso })
-        });
+        if (editingDogId) {
+            await fetch(`${API_URL}/perros/${editingDogId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, raza, edad, peso })
+            });
+        } else {
+            await fetch(`${API_URL}/perros`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario_id: currentUser.id, nombre, raza, edad, peso })
+            });
+        }
+        editingDogId = null;
         closeDogModal();
         loadDogs();
     } catch(e) { console.error(e); }
 }
-       
-// =====================================================
-// EDITAR Y ELIMINAR PERRO
-// =====================================================
-async function editDog(id, nombreActual, razaActual, edadActual, pesoActual) {
-    const nombre = prompt('Nombre del perro:', nombreActual);
-    if (!nombre) return;
-    const raza = prompt('Raza:', razaActual) || 'Mestizo';
-    const edad = parseInt(prompt('Edad (en años):', edadActual)) || 1;
-    const peso = parseFloat(prompt('Peso (en kg):', pesoActual)) || 10.0;
-    try {
-        await fetch(`${API_URL}/perros/${id}`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ nombre, raza, edad, peso })
-        });
-        alert('Datos actualizados ✅');
-        loadDogs();
-    } catch (err) {
-        alert('No se pudo editar');
-    }
+
+function editDog(id, nombreActual, razaActual, edadActual, pesoActual) {
+    editingDogId = id;
+    document.getElementById('dogNombre').value = nombreActual;
+    document.getElementById('dogRaza').value = razaActual;
+    document.getElementById('dogEdad').value = edadActual;
+    document.getElementById('dogPeso').value = pesoActual;
+    document.getElementById('dogModal').style.display = 'flex';
 }
+   
 
 async function deleteDog(id, nombre) {
     if (!confirm(`¿Seguro que quieres eliminar a ${nombre}?`)) return;

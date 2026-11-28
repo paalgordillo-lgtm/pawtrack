@@ -1,10 +1,7 @@
-// Cerrar sesión al salir o recargar
 window.addEventListener('beforeunload', () => {
-    localStorage.removeItem('usuario');
-    localStorage.removeItem('token');
-    localStorage.removeItem('sesion');
-    sessionStorage.clear();
+    sessionStorage.removeItem('pawtrack_user');
 });
+
 // --- ALERTAS DE MAX ---
 function clima(temp){
   if(temp===undefined || temp===null) return {t:'📡 Sin datos', c:'#9E9E9E', alerta:false};
@@ -25,7 +22,7 @@ function alertaFrec(f){
 const API_URL = window.location.hostname === 'localhost' 
     ? 'http://localhost:3000/api' 
     : '/api';
-let currentUser = JSON.parse(localStorage.getItem('pawtrack_user')) || null;
+let currentUser = JSON.parse(sessionStorage.getItem('pawtrack_user')) || null;
 let selectedDogId = null;
 let selectedDogName = 'Mascota';
 let map = null;
@@ -128,7 +125,7 @@ async function handleLogin(e) {
         const data = await res.json();
         if (data.success) {
             currentUser = data.usuario;
-            localStorage.setItem('pawtrack_user', JSON.stringify(currentUser));
+            sessionStorage.setItem('pawtrack_user', JSON.stringify(currentUser));
             showDashboard();
         } else {
             alert(data.message || 'Credenciales incorrectas');
@@ -173,7 +170,7 @@ function showDashboard() {
 }
 
 function logout() {
-    localStorage.removeItem('pawtrack_user');
+    sessionStorage.removeItem('pawtrack_user');
     window.location.reload();
 }
 

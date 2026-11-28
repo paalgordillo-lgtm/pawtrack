@@ -183,6 +183,19 @@ tr.selected-row {
     cursor: pointer;
 }
 
+.btn-editar, .btn-eliminar {
+    padding: 5px 10px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    color: white;
+    margin-left: 4px;
+    font-weight: 700;
+    font-size: 0.8rem;
+}
+.btn-editar { background: #f59e0b; }
+.btn-eliminar { background: #ef4444; }
+
 /* --- BATERÍA EN LA TABLA DE MASCOTAS --- */
 .bat-chip {
     display: inline-flex;

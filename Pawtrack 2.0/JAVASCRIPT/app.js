@@ -1,3 +1,10 @@
+// Cerrar sesión al salir o recargar
+window.addEventListener('beforeunload', () => {
+    localStorage.removeItem('usuario');
+    localStorage.removeItem('token');
+    localStorage.removeItem('sesion');
+    sessionStorage.clear();
+});
 // --- ALERTAS DE MAX ---
 function clima(temp){
   if(temp===undefined || temp===null) return {t:'📡 Sin datos', c:'#9E9E9E', alerta:false};

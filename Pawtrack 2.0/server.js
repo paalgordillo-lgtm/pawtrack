@@ -139,16 +139,44 @@ app.get('/api/perros/:usuario_id', async (req, res) => {
     }
 });
 
+// Registra al perro y crea AUTOMÁTICAMENTE su collar (dispositivo), para que no quede "Sin collar".
+// El código del collar es único por perro, basado en su ID: PAW-001, PAW-002, PAW-003...
+// Todo ocurre en una transacción: si falla el collar, tampoco se guarda el perro.
 app.post('/api/perros', async (req, res) => {
     const { usuario_id, nombre, raza, edad, peso } = req.body;
+
+    if (!usuario_id || !nombre) {
+        return res.status(400).json({ success: false, error: 'Faltan datos: usuario_id y nombre son obligatorios' });
+    }
+
+    let cliente;
     try {
-        const nuevoPerro = await pool.query(
+        cliente = await pool.connect();
+        await cliente.query('BEGIN');
+
+        const nuevoPerro = await cliente.query(
             `INSERT INTO perros (usuario_id, nombre, raza, edad, peso, fecha_registro) VALUES ($1, $2, $3, $4, $5, NOW()) RETURNING *;`,
             [usuario_id, nombre, raza, edad, peso]
         );
-        res.json({ success: true, perro: nuevoPerro.rows[0] });
+        const perro = nuevoPerro.rows[0];
+
+        // Crear el collar en automático (batería inicial 100%; el ESP32 la actualiza al conectarse)
+        const codigo = `PAW-${String(perro.id).padStart(3, '0')}`;
+        const nuevoCollar = await cliente.query(
+            `INSERT INTO dispositivos (perro_id, codigo, bateria) VALUES ($1, $2, 100) RETURNING id, codigo, bateria;`,
+            [perro.id, codigo]
+        );
+
+        await cliente.query('COMMIT');
+        res.json({ success: true, perro, dispositivo: nuevoCollar.rows[0] });
     } catch (error) {
+        if (cliente) {
+            try { await cliente.query('ROLLBACK'); } catch (e) { /* sin transacción activa */ }
+        }
+        console.error('Error al registrar perro:', error);
         res.status(500).json({ success: false, error: error.message });
+    } finally {
+        if (cliente) cliente.release();
     }
 });
 

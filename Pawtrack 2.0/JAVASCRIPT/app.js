@@ -433,11 +433,20 @@ async function fetchDogLiveData(dogId, dogName) {
 
         if (mediciones.length > 0) {
             const ultima = mediciones[0];
-            const temp = num(ultima.temperatura);
-            const pulso = num(ultima.pulso);
-            document.getElementById('val-temp').innerText = temp === null ? '--' : `${temp.toFixed(1)} °C`;
-            document.getElementById('val-pulso').innerText = (pulso === null || pulso <= 0) ? 'Sin lectura' : `${pulso} BPM`;
-            document.getElementById('val-actividad').innerText = ultima.actividad || 'Normal';
+const temp = num(ultima.temperatura);
+const pulso = num(ultima.pulso);
+
+const c = clima(temp);
+const f = alertaFrec(pulso);
+const enMovimiento = (ultima.actividad || '').toLowerCase().includes('mov');
+const m = alertaMov(enMovimiento);
+
+document.getElementById('val-temp').innerText = c.t + (temp !== null ? ` (${temp.toFixed(1)} °C)` : '');
+document.getElementById('val-temp').style.color = c.c;
+document.getElementById('val-pulso').innerText = f.t;
+document.getElementById('val-pulso').style.color = f.c;
+document.getElementById('val-actividad').innerText = m.t;
+document.getElementById('val-actividad').style.color = m.c;
 
             mediciones.forEach(reg => {
                 const tr = document.createElement('tr');

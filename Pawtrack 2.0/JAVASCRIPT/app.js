@@ -1,3 +1,20 @@
+// --- ALERTAS DE MAX ---
+function clima(temp){
+  if(temp===undefined || temp===null) return {t:'📡 Sin datos', c:'#9E9E9E', alerta:false};
+  if(temp<10) return {t:'🥶 Muy Frío - ¡Abrígalo!', c:'#2196F3', alerta:true};
+  if(temp<=24) return {t:'😊 Clima Ideal', c:'#4CAF50', alerta:false};
+  if(temp<=30) return {t:'☀️ Calorcito - Dale agüita', c:'#FF9800', alerta:false};
+  return {t:'🥵 ¡PELIGRO! Mucho calor', c:'#F44336', alerta:true};
+}
+function alertaMov(m){ return m ? {t:'🏃 En Movimiento - Activo', c:'#4CAF50'} : {t:'💤 En Reposo - Quieto', c:'#607D8B'}; }
+function alertaFrec(f){
+  if(!f) return {t:'❤️ Sin lectura', c:'#9E9E9E'};
+  if(f<60) return {t:'❤️ Frecuencia Baja: '+f+' lpm', c:'#2196F3'};
+  if(f<=140) return {t:'❤️ Frecuencia Normal: '+f+' lpm', c:'#E91E63'};
+  return {t:'❤️ ¡Max agitado! '+f+' lpm', c:'#F44336'};
+}
+
+// AQUÍ ABAJO YA VA TODO LO DEMÁS QUE TENÍAS
 const API_URL = window.location.hostname === 'localhost' 
     ? 'http://localhost:3000/api' 
     : '/api';

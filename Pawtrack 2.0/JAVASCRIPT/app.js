@@ -912,9 +912,7 @@ async function saveDogFromModal() {
         loadDogs();
     } catch(e) { console.error(e); }
 }
-        console.error(err);
-    }
-}
+       
 // =====================================================
 // EDITAR Y ELIMINAR PERRO
 // =====================================================

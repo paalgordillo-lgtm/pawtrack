@@ -204,5 +204,24 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
     <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyClin4psaNVlZ--Set35wAAKq7cnykDQcA&callback=initMap" async defer></script>
     <script src="../JAVASCRIPT/app.js"></script>
+
+<div id="dogModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); justify-content:center; align-items:center; z-index:9999;">
+  <div style="background:white; width:90%; max-width:380px; padding:24px; border-radius:20px; font-family:sans-serif;">
+    <h3 style="margin:0 0 16px; color:#1e7a4c;">🐶 Nuevo Perro</h3>
+    <label>Nombre</label>
+    <input id="dogNombre" placeholder="Ej: Max" style="width:100%; padding:12px; margin:6px 0 12px; border:1px solid #ddd; border-radius:12px;">
+    <label>Raza</label>
+    <input id="dogRaza" placeholder="Ej: Labrador" style="width:100%; padding:12px; margin:6px 0 12px; border:1px solid #ddd; border-radius:12px;">
+    <label>Edad (años)</label>
+    <input id="dogEdad" type="number" value="1" style="width:100%; padding:12px; margin:6px 0 12px; border:1px solid #ddd; border-radius:12px;">
+    <label>Peso (kg)</label>
+    <input id="dogPeso" type="number" value="10" style="width:100%; padding:12px; margin:6px 0 16px; border:1px solid #ddd; border-radius:12px;">
+    <div style="display:flex; gap:10px;">
+      <button onclick="closeDogModal()" style="flex:1; padding:12px; border:none; border-radius:12px; background:#eee;">Cancelar</button>
+      <button onclick="saveDogFromModal()" style="flex:1; padding:12px; border:none; border-radius:12px; background:#1e7a4c; color:white; font-weight:bold;">Guardar</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>

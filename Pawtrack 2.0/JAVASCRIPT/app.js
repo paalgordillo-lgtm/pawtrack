@@ -891,20 +891,27 @@ function onChartDateChange() {
 // REGISTRAR PERRO
 // =====================================================
 async function openAddDogModal() {
-    const nombre = prompt('Nombre del perro:');
-    if (!nombre) return;
-    const raza = prompt('Raza:') || 'Mestizo';
-    const edad = parseInt(prompt('Edad (en años):')) || 1;
-    const peso = parseFloat(prompt('Peso (en kg):')) || 10.0;
-
+    document.getElementById('dogModal').style.display = 'flex';
+}
+function closeDogModal() {
+    document.getElementById('dogModal').style.display = 'none';
+}
+async function saveDogFromModal() {
+    const nombre = document.getElementById('dogNombre').value;
+    if (!nombre) return alert('Ponle nombre al perro');
+    const raza = document.getElementById('dogRaza').value || 'Mestizo';
+    const edad = parseInt(document.getElementById('dogEdad').value) || 1;
+    const peso = parseFloat(document.getElementById('dogPeso').value) || 10.0;
     try {
         await fetch(`${API_URL}/perros`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ usuario_id: currentUser.id, nombre, raza, edad, peso })
         });
+        closeDogModal();
         loadDogs();
-    } catch (err) {
+    } catch(e) { console.error(e); }
+}
         console.error(err);
     }
 }

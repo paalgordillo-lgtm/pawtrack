@@ -308,7 +308,11 @@ app.get('/api/alertas/:perro_id', async (req, res) => {
 
 // --- ENDPOINT UNIVERSAL DE TELEMETRÍA (PARA ESP32-S3) ---
 app.post('/api/telemetria', validarClaveDispositivo, async (req, res) => {
-    const { codigo_dispositivo, temperatura, pulso, actividad, latitud, longitud, bateria } = req.body;
+    const codigo_dispositivo = req.body.codigo_dispositivo || req.body.codigo;
+const temperatura = req.body.temperatura ?? req.body.temp ?? req.body.temperatura_c;
+const pulso = req.body.pulso ?? req.body.ritmo_cardiaco ?? req.body.ritmo_cardia ?? req.body.heart_rate ?? 0;
+const actividad = req.body.actividad || req.body.pasos || req.body.actividad_fisica || 'Activo';
+const { latitud, longitud, bateria } = req.body;
 
     try {
         const dispQuery = await pool.query('SELECT id, perro_id FROM dispositivos WHERE codigo = $1', [codigo_dispositivo]);

@@ -249,7 +249,11 @@ async function loadDogs() {
                 <td>${dog.edad ? esc(dog.edad) + ' años' : '-'}</td>
                 <td>${dog.peso ? esc(dog.peso) + ' kg' : '-'}</td>
                 <td id="bat-dog-${esc(dog.id)}">${batteryChipHTML(pct, dog.dispositivo_conectado, dog.dispositivo_codigo)}</td>
-                <td><button class="btn-rastrear" data-id="${esc(dog.id)}">Rastrear</button></td>
+                <td>
+    <button class="btn-rastrear" data-id="${esc(dog.id)}">Rastrear</button>
+    <button class="btn-editar" onclick="editDog(${dog.id}, '${esc(dog.nombre)}', '${esc(dog.raza || '')}', ${dog.edad || 1}, ${dog.peso || 10})">Editar</button>
+    <button class="btn-eliminar" onclick="deleteDog(${dog.id}, '${esc(dog.nombre)}')">Eliminar</button>
+</td>
             `;
             tr.querySelector('.btn-rastrear').addEventListener('click', () => selectDog(dog.id, dog.nombre));
             tbody.appendChild(tr);
@@ -857,5 +861,38 @@ async function openAddDogModal() {
         loadDogs();
     } catch (err) {
         console.error(err);
+    }
+}
+// =====================================================
+// EDITAR Y ELIMINAR PERRO
+// =====================================================
+async function editDog(id, nombreActual, razaActual, edadActual, pesoActual) {
+    const nombre = prompt('Nombre del perro:', nombreActual);
+    if (!nombre) return;
+    const raza = prompt('Raza:', razaActual) || 'Mestizo';
+    const edad = parseInt(prompt('Edad (en años):', edadActual)) || 1;
+    const peso = parseFloat(prompt('Peso (en kg):', pesoActual)) || 10.0;
+    try {
+        await fetch(`${API_URL}/perros/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nombre, raza, edad, peso })
+        });
+        alert('Datos actualizados ✅');
+        loadDogs();
+    } catch (err) {
+        alert('No se pudo editar');
+    }
+}
+
+async function deleteDog(id, nombre) {
+    if (!confirm(`¿Seguro que quieres eliminar a ${nombre}?`)) return;
+    try {
+        await fetch(`${API_URL}/perros/${id}`, { method: 'DELETE' });
+        alert('Mascota eliminada 🗑️');
+        if (selectedDogId === id) selectedDogId = null;
+        loadDogs();
+    } catch (err) {
+        alert('No se pudo eliminar');
     }
 }

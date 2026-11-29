@@ -232,7 +232,7 @@ function updateGoogleMarker(lat, lon, dogName) {
 
         marker.addListener('click', () => {
           
-            infoWindow.setContent(`<div style="background: white; padding: 10px; color: #111;"><strong style="color: #111; font-size: 16px;">🐾 Ubicación de ${esc(dogName)}</strong></div>`);
+           infoWindow.setContent(`<div style="background: white; padding: 10px;"><strong style="color: #000 !important; font-size: 16px; font-weight: bold;">🐾 Ubicación de ${esc(dogName)}</strong></div>`);
             infoWindow.open(map, marker);
         });
     }

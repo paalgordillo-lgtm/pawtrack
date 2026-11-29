@@ -4,14 +4,25 @@ window.addEventListener('beforeunload', () => {
 
 // --- ALERTAS DE MAX ---
 function clima(temp){
-  if(temp===undefined || temp===null) return {t:'📡 Sin datos', c:'#9E9E9E', alerta:false};
-  if(temp<10) return {t:'🥶 Muy Frío - ¡Abrígalo!', c:'#2196F3', alerta:true};
-  if(temp<=24) return {t:'😊 Clima Ideal', c:'#4CAF50', alerta:false};
-  if(temp<=30) return {t:'☀️ Calorcito - Dale agüita', c:'#FF9800', alerta:false};
-  return {t:'🥵 ¡PELIGRO! Mucho calor', c:'#F44336', alerta:true};
+  if(temp===undefined || temp===null) return {emoji:'📡', texto:'Sin datos', c:'#9E9E9E', alerta:false};
+  if(temp<10) return {emoji:'🥶', texto:'Muy Frío - ¡Abrígalo!', c:'#2196F3', alerta:true};
+  if(temp<=24) return {emoji:'😊', texto:'Clima Ideal', c:'#4CAF50', alerta:false};
+  if(temp<=30) return {emoji:'☀️', texto:'Calorcito - Dale agüita', c:'#FF9800', alerta:false};
+  return {emoji:'🥵', texto:'¡PELIGRO! Mucho calor', c:'#F44336', alerta:true};
 }
-function alertaMov(m){ return m ? {t:'🏃 En Movimiento - Activo', c:'#4CAF50'} : {t:'💤 En Reposo - Quieto', c:'#607D8B'}; }
+function alertaMov(m){ return m ? {emoji:'🏃', texto:'En Movimiento', c:'#4CAF50'} : {emoji:'💤', texto:'En Reposo', c:'#607D8B'}; }
 function alertaFrec(f){
+  if(!f) return {emoji:'❤️', texto:'Sin lectura', c:'#9E9E9E'};
+  if(f<60) return {emoji:'❤️', texto:'Frecuencia Baja: '+f+' lpm', c:'#2196F3'};
+  if(f<=140) return {emoji:'❤️', texto:'Frecuencia Normal: '+f+' lpm', c:'#E91E63'};
+  return {emoji:'❤️', texto:'¡Max agitado! '+f+' lpm', c:'#F44336'};
+}
+function ponerEmojiArriba(id, emoji, texto, color){
+  const el = document.getElementById(id);
+  el.innerHTML = `<span style="font-size:32px; display:block; line-height:1.2">${emoji}</span><span style="display:block; font-size:14px">${texto}</span>`;
+  el.style.color = color;
+  el.style.textAlign = 'center';
+}
   if(!f) return {t:'❤️ Sin lectura', c:'#9E9E9E'};
   if(f<60) return {t:'❤️ Frecuencia Baja: '+f+' lpm', c:'#2196F3'};
   if(f<=140) return {t:'❤️ Frecuencia Normal: '+f+' lpm', c:'#E91E63'};
@@ -416,9 +427,9 @@ async function fetchDogLiveData(dogId, dogName) {
             renderConnection(null);
             renderBattery(null);
             updateDogRowBattery(dogId, null);
-            document.getElementById('val-temp').innerText = 'Sin GPS';
-            document.getElementById('val-pulso').innerText = '--';
-            document.getElementById('val-actividad').innerText = 'Sin collar';
+           ponerEmojiArriba('val-temp', '🚫', '--', '#9E9E9E');
+ponerEmojiArriba('val-pulso', '❤️', '--', '#9E9E9E');
+ponerEmojiArriba('val-actividad', '💤', 'Sin collar', '#9E9E9E');
             document.getElementById('coords-display').innerText = 'Lat: 0.0000 | Lon: 0.0000';
             recordsBody.innerHTML = '<tr><td colspan="4" class="text-center">Perro sin collar vinculado</td></tr>';
             loadAlerts(dogId);
@@ -449,14 +460,9 @@ const f = alertaFrec(pulso);
 const act = (ultima.actividad || '').toLowerCase();
 const enMovimiento = act.includes('mov') || act.includes('camin') || act.includes('activo') || act.includes('paso');
 const m = alertaMov(enMovimiento);
-
-document.getElementById('val-temp').innerText = c.t + (temp !== null ? ` (${temp.toFixed(1)} °C)` : '');
-document.getElementById('val-temp').style.color = c.c;
-document.getElementById('val-pulso').innerText = f.t;
-document.getElementById('val-pulso').style.color = f.c;
-document.getElementById('val-actividad').innerText = m.t;
-document.getElementById('val-actividad').style.color = m.c;
-
+ponerEmojiArriba('val-temp', c.emoji, c.texto + (temp !== null ? ` (${temp.toFixed(1)} °C)` : ''), c.c);
+ponerEmojiArriba('val-pulso', f.emoji, f.texto, f.c);
+ponerEmojiArriba('val-actividad', m.emoji, m.texto, m.c);
             mediciones.forEach(reg => {
                 const tr = document.createElement('tr');
                 const fecha = new Date(reg.fecha_hora).toLocaleString([], { dateStyle: 'short', timeStyle: 'short' });

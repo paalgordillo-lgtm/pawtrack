@@ -525,7 +525,7 @@ async function loadAlerts(dogId) {
       // --- ALERTAS DE CLIMA / PULSO ---
 const c = clima(lastTemp);
 if (c.alerta) {
-    avisos.push({ tipo: 'Temperatura del Ambiente', descripcion: `${c.t} - Actualmente ${lastTemp} °C` });
+    avisos.push({ tipo: 'Temperatura del Ambiente', descripcion: `${c.texto} - Actualmente ${lastTemp} °C` });
 }
 if (lastPulso && lastPulso > 140) {
     avisos.push({ tipo: 'Pulso Alto', descripcion: `¡Max agitado! ${lastPulso} lpm` });

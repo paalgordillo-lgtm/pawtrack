@@ -428,7 +428,7 @@ async function fetchDogLiveData(dogId, dogName) {
             renderConnection(null);
             renderBattery(null);
             updateDogRowBattery(dogId, null);
-           ponerEmojiArriba('val-temp', '🚫', '--', '#9E9E9E');
+          ponerEmojiArriba('val-temp', '📡', '--', '#9E9E9E');
 ponerEmojiArriba('val-pulso', '❤️', '--', '#9E9E9E');
 ponerEmojiArriba('val-actividad', '💤', 'Sin collar', '#9E9E9E');
             document.getElementById('coords-display').innerText = 'Lat: 0.0000 | Lon: 0.0000';

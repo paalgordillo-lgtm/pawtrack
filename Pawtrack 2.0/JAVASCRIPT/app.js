@@ -231,7 +231,8 @@ function updateGoogleMarker(lat, lon, dogName) {
         });
 
         marker.addListener('click', () => {
-            infoWindow.setContent(`<strong>🐾 Ubicación de ${esc(dogName)}</strong>`);
+          
+            infoWindow.setContent(`<div style="background: white; padding: 10px; color: #111;"><strong style="color: #111; font-size: 16px;">🐾 Ubicación de ${esc(dogName)}</strong></div>`);
             infoWindow.open(map, marker);
         });
     }

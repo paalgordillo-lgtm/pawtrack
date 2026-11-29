@@ -446,7 +446,8 @@ lastPulso = pulso;
 
 const c = clima(temp);
 const f = alertaFrec(pulso);
-const enMovimiento = (ultima.actividad || '').toLowerCase().includes('mov');
+const act = (ultima.actividad || '').toLowerCase();
+const enMovimiento = act.includes('mov') || act.includes('camin') || act.includes('activo') || act.includes('paso');
 const m = alertaMov(enMovimiento);
 
 document.getElementById('val-temp').innerText = c.t + (temp !== null ? ` (${temp.toFixed(1)} °C)` : '');

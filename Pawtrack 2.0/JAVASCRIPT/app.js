@@ -303,6 +303,7 @@ async function loadDogs() {
         });
 
         const activeDog = dogs.find(d => d.id === selectedDogId) || dogs[0];
+        
         if (activeDog) selectDog(activeDog.id, activeDog.nombre, false);
 
     } catch (err) {

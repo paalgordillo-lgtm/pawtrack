@@ -5,9 +5,9 @@ window.addEventListener('beforeunload', () => {
 // --- ALERTAS DE MAX ---
 function clima(temp){
   if(temp===undefined || temp===null) return {emoji:'📡', texto:'Sin datos', c:'#9E9E9E', alerta:false};
-  if(temp<10) return {emoji:'🥶', texto:'Muy Frío - ¡Abrígalo!', c:'#2196F3', alerta:true};
-  if(temp<=24) return {emoji:'😊', texto:'Clima Ideal', c:'#4CAF50', alerta:false};
-  if(temp<=30) return {emoji:'☀️', texto:'Calorcito - Dale agüita', c:'#FF9800', alerta:false};
+  if(temp<18) return {emoji:'🥶', texto:'Muy Frío - ¡Abrígalo!', c:'#2196F3', alerta:true};
+  if(temp<=25) return {emoji:'😊', texto:'Clima Ideal', c:'#4CAF50', alerta:false};
+  if(temp<=32) return {emoji:'☀️', texto:'Calorcito - Dale agüita', c:'#FF9800', alerta:false};
   return {emoji:'🥵', texto:'¡PELIGRO! Mucho calor', c:'#F44336', alerta:true};
 }
 function alertaMov(m){ return m ? {emoji:'🏃', texto:'En Movimiento', c:'#4CAF50'} : {emoji:'💤', texto:'En Reposo', c:'#607D8B'}; }

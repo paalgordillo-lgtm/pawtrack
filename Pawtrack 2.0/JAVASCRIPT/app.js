@@ -238,6 +238,18 @@ function updateGoogleMarker(lat, lon, dogName) {
 
     map.panTo(posicion);
 }
+let ultimoLugar = "";
+async function actualizarLugar(lat, lon) {
+  let clave = lat.toFixed(3) + "," + lon.toFixed(3);
+  if (clave === ultimoLugar) return;
+  ultimoLugar = clave;
+  try {
+    let resp = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`);
+    let datos = await resp.json();
+    let el = document.getElementById("lugar");
+    if (el) el.innerText = "Lugar: " + datos.display_name;
+  } catch(e) {}
+}
 
 // =====================================================
 // TABLA DE MASCOTAS (con la batería de SU dispositivo)
@@ -488,6 +500,7 @@ ponerEmojiArriba('val-actividad', m.emoji, m.texto, m.c);
             const lon = parseFloat(ub.longitud);
             document.getElementById('coords-display').innerText = `Lat: ${lat.toFixed(4)} | Lon: ${lon.toFixed(4)}`;
             updateGoogleMarker(lat, lon, dogName);
+            actualizarLugar(lat, lon);
         }
 
         loadAlerts(dogId);

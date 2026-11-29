@@ -23,7 +23,8 @@ function ponerEmojiArriba(id, emoji, texto, color){
   el.style.color = color;
   el.style.textAlign = 'center';
 }
-  if(!f) return {t:'❤️ Sin lectura', c:'#9E9E9E'};
+ function clima(f){ 
+if(!f) return {t:'❤️ Sin lectura', c:'#9E9E9E'};
   if(f<60) return {t:'❤️ Frecuencia Baja: '+f+' lpm', c:'#2196F3'};
   if(f<=140) return {t:'❤️ Frecuencia Normal: '+f+' lpm', c:'#E91E63'};
   return {t:'❤️ ¡Max agitado! '+f+' lpm', c:'#F44336'};
